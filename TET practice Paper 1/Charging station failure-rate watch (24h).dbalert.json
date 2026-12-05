@@ -1,0 +1,29 @@
+{
+  "evaluation": {
+    "source": {
+      "name": "flagged_stations"
+    },
+    "comparison_operator": "GREATER_THAN",
+    "threshold": {
+      "value": {
+        "double_value": 0.0
+      }
+    },
+    "notification": {}
+  },
+  "schedule": {
+    "quartz_cron_schedule": "0 0 * * * ?",
+    "timezone_id": "Asia/Calcutta"
+  },
+  "query_lines": [
+    "SELECT COUNT(*) AS flagged_stations",
+    "FROM (",
+    "  SELECT station_id",
+    "  FROM vg_practice.raw.charging_sessions",
+    "  WHERE plug_in_ts >= current_timestamp() - INTERVAL 24 HOURS",
+    "  GROUP BY station_id",
+    "  HAVING COUNT(*) >= 5",
+    "     AND AVG(CASE WHEN outcome = 'Failed' THEN 1.0 ELSE 0.0 END) > 0.15",
+    ")"
+  ]
+}
